@@ -10,13 +10,13 @@
  const localeMap={pl:'pl-PL',en:'en-GB',de:'de-DE',uk:'uk-UA'};
  const storage={get(key,fallback=null){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}},set(key,value){try{localStorage.setItem(key,JSON.stringify(value))}catch{}}};
  let lang=new URLSearchParams(location.search).get('lang');
- if (!translations[lang]) lang='pl';
+ if (!translations[lang]) lang='en';
  const UI={get lang(){return lang},get locale(){return localeMap[lang]},t(key){return translations[lang][keys.indexOf(key)]||key},storage,download(name,text){const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}};
  window.ToolUI=UI;
  const theme=document.getElementById('theme-toggle');
  function updateTheme(){const dark=document.documentElement.dataset.theme==='dark';theme.setAttribute('aria-pressed',String(dark));theme.setAttribute('aria-label',UI.t(dark?'themeLight':'themeDark'));theme.title=theme.getAttribute('aria-label');theme.querySelector('svg').innerHTML=dark?'<path d="M20.7 13.1A9 9 0 0 1 10.9 3.3a9 9 0 1 0 9.8 9.8Z"/>':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'}
  theme.addEventListener('click',()=>{const value=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=value;try{localStorage.setItem('qa-portfolio-theme',value)}catch{}updateTheme()});
- function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=UI.t(el.dataset.i18n));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=UI.t(el.dataset.placeholder));document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',UI.t(el.dataset.label)));document.title=UI.t(document.body.dataset.app==='currency'?'currencyTitle':'textTitle')+' — nr.';const file=lang==='pl'?'index.html':`index-${lang}.html`;document.querySelectorAll('[data-home]').forEach(a=>a.href='https://nikita-portfolio.com.pl/'+file+'#projects');document.getElementById('language').value=lang;updateTheme()}
+ function translate(){document.documentElement.lang=lang;document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=UI.t(el.dataset.i18n));document.querySelectorAll('[data-placeholder]').forEach(el=>el.placeholder=UI.t(el.dataset.placeholder));document.querySelectorAll('[data-label]').forEach(el=>el.setAttribute('aria-label',UI.t(el.dataset.label)));document.title=UI.t(document.body.dataset.app==='currency'?'currencyTitle':'textTitle')+' — nr.';document.getElementById('language').value=lang;updateTheme()}
  document.getElementById('language').addEventListener('change',event=>{lang=event.target.value;const url=new URL(location.href);url.searchParams.set('lang',lang);history.replaceState(null,'',url);translate();window.dispatchEvent(new Event('tool-languagechange'))});
  translate();
 })();
