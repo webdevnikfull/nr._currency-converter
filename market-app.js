@@ -28,9 +28,30 @@
   const provider=Rates.sources[source.value];$('source-link').textContent=`${provider.name} ↗`;$('source-link').href=provider.url;
   $('currency-intro').textContent=t('intro');document.querySelectorAll('[data-rate-i18n]').forEach(el=>{el.textContent=t(el.dataset.rateI18n)});
  }
+ const historyAction = {"pl": "Wczytaj przeliczenie", "en": "Load conversion", "de": "Umrechnung laden", "es": "Cargar conversión", "fr": "Charger la conversion", "uk": "Завантажити конвертацію", "ru": "Загрузить расчёт"};
  function renderHistory(){
   const list=$('history');list.replaceChildren();$('history-empty').hidden=records.length>0;$('clear-history').hidden=!records.length;
-  for(const r of records){const li=document.createElement('li');li.textContent=`${format(r.amount,r.from)} → ${format(r.result,r.to)}`;const small=document.createElement('small');small.textContent=describe({...r,source:r.source||'reference'});li.append(small);list.append(li)}
+  for (const record of records) {
+    const item = document.createElement('li');
+    item.textContent = `${format(record.amount,record.from)} → ${format(record.result,record.to)}`;
+    const meta = document.createElement('small');
+    meta.textContent = describe({...record,source:record.source || 'reference'});
+    const load = document.createElement('button');
+    load.className = 'suite-mini';
+    load.type = 'button';
+    load.textContent = historyAction[UI.lang];
+    load.addEventListener('click', () => {
+      from.value = record.from;
+      to.value = record.to;
+      amount.value = String(record.amount);
+      lastActive = Date.now();
+      clearTimeout(amountTimer);
+      loadRate();
+      amount.focus();
+    });
+    item.append(meta,load);
+    list.append(item);
+  }
  }
  function calculate(){
   const value=core.parseAmount(amount.value);amount.setAttribute('aria-invalid',String(value===null));
